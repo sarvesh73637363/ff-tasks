@@ -1,0 +1,61 @@
+import { useState } from 'react'
+import Task from './Tasks'
+
+export default function Tasklist() {
+  const [tasks, setTasks] = useState([])
+  const [newTask, setNewTask] = useState('')
+
+  function addTask(event) {
+    event.preventDefault()
+    const name = newTask.trim()
+    if (!name) return
+
+    setTasks([...tasks, { id: Date.now(), name, completed: false }])
+    setNewTask('')
+  }
+
+  function toggleTask(id) {
+    setTasks(
+      tasks.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task,
+      ),
+    )
+  }
+
+  function deleteTask(id) {
+    setTasks(tasks.filter((task) => task.id !== id))
+  }
+
+  return (
+    <main className="page">
+      <section className="todo-box">
+        <h1>My To-Do List</h1>
+        <form className="add-form" onSubmit={addTask}>
+          <input
+            type="text"
+            placeholder="Enter a task"
+            value={newTask}
+            onChange={(event) => setNewTask(event.target.value)}
+            aria-label="New task"
+          />
+          <button type="submit">Add</button>
+        </form>
+
+        {tasks.length === 0 ? (
+          <p className="empty-message">No tasks yet. Add one above!</p>
+        ) : (
+          <ul className="task-list">
+            {tasks.map((task) => (
+              <Task
+                key={task.id}
+                task={task}
+                onToggle={toggleTask}
+                onDelete={deleteTask}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
+    </main>
+  )
+}
